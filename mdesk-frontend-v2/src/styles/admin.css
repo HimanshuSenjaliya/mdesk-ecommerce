@@ -1,0 +1,138 @@
+/* Admin (backend) screens */
+.admin {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  min-height: 100vh;
+}
+.admin aside {
+  background: var(--ink);
+  color: #fff;
+  padding: 1.2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.admin aside a {
+  color: #cfd5e6;
+  text-decoration: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--r);
+}
+.admin aside a.active {
+  background: #2b3552;
+  color: #fff;
+  border-left: 3px solid var(--gold);
+}
+.admin aside small {
+  color: #9aa3bd;
+  margin-bottom: 0.8rem;
+}
+.admin aside .link {
+  margin-top: 0.6rem;
+  text-align: left;
+  color: #cfd5e6;
+}
+.admin section {
+  padding: 1.5rem 2rem;
+  min-width: 0;
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: var(--r);
+}
+.fgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 0.8rem;
+}
+.line {
+  display: grid;
+  grid-template-columns: 1fr 90px auto;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.8rem 0;
+}
+.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  color: var(--ink);
+}
+@media (max-width: 800px) {
+  .shop,
+  .admin {
+    grid-template-columns: 1fr;
+  }
+  .top {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .admin aside {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: background 0.15s;
+  }
+}
+.field-wide {
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--ink2);
+}
+.uploader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: flex-start;
+}
+.uploader .tile {
+  width: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: center;
+}
+.uploader .pic {
+  width: 92px;
+  height: 115px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+}
+.uploader .tile button {
+  padding: 0.15rem;
+  font-size: 0.75rem;
+}
+.uploader .add {
+  width: 92px;
+  height: 115px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 2px dashed var(--line);
+  border-radius: 3px;
+  cursor: pointer;
+  color: var(--ink2);
+}
+.uploader .add:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}

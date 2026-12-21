@@ -3,7 +3,7 @@
 ## Run
 1. `mysql -u root -p < database/schema.sql`
 2. `cp .env.example .env` (set DB_PASSWORD and JWT_SECRET)
-3. `npm install && npm run seed && npm start`  (`npm run dev` auto-restarts on change)
+3. `npm install && npm run dev`  (`npm run dev` auto-restarts on change)
    Seeded login: admin@mdesk.com / admin123
 
 ## Structure (each feature has its own model, service, controller and route)

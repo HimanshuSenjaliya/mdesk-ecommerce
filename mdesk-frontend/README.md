@@ -3,8 +3,7 @@
 ## Run
 1. Start the backend first (port 4000).
 2. `npm install` then `npm run dev`, and open http://localhost:5173
-`/api/*` is proxied to http://localhost:4000 (vite.config.js), so login cookies work without CORS setup.
-Admin: admin@mdesk.com / admin123. Customers sign up on the site.
+`/api/*` is proxied to http://localhost:4000 (vite.config.js)
 
 ## Structure
 ```

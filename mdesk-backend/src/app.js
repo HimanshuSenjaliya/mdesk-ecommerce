@@ -5,7 +5,9 @@ const routes = require('./routes');
 const { notFound, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
-const allowedOrigins = new Set(env.frontendOrigins);
+const allowedOrigins = new Set(
+    env.frontendOrigins.map(origin => origin.trim().replace(/\/$/, ''))
+);
 app.use((req, res, next) => {
     const origin = req.headers.origin;
     if (origin && allowedOrigins.has(origin)) {
@@ -16,7 +18,16 @@ app.use((req, res, next) => {
         res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
         res.setHeader('Vary', 'Origin');
     }
-    if (req.method === 'OPTIONS') return res.sendStatus(origin && !allowedOrigins.has(origin) ? 403 : 204);
+    if (req.method === 'OPTIONS') {
+        if (!origin || !allowedOrigins.has(origin)) {
+            return res.status(403).json({
+                error: 'Origin not allowed by CORS',
+                origin
+            });
+        }
+
+        return res.sendStatus(204);
+    }
     next();
 });
 app.use(express.json());

@@ -1,4 +1,4 @@
-import { request } from './client';
+import { downloadFile, request } from './client';
 
 export const storeApi = {
   listProducts: filters => {
@@ -13,5 +13,6 @@ export const storeApi = {
 export const portalApi = {
   orders: () => request('/portal/orders'),
   invoices: () => request('/portal/invoices'),
-  invoicePdfUrl: id => `/api/portal/invoices/${id}/pdf`
+  invoicePdfUrl: id => `/api/portal/invoices/${id}/pdf`,
+  downloadInvoicePdf: id => downloadFile(`/portal/invoices/${id}/pdf`, `invoice-${id}.pdf`)
 };

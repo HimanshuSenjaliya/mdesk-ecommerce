@@ -15,8 +15,8 @@ module.exports = function createOrderModel({ table, linesTable, headerColumns, n
     },
     async addLine(orderId, l, c = pool) {
       await c.query(
-        `INSERT INTO ${linesTable} (order_id,product_id,qty,unit_price,tax_pct,line_base,line_tax) VALUES (?,?,?,?,?,?,?)`,
-        [orderId, l.productId, l.qty, l.unit, l.tax, l.base, l.taxAmt]);
+        `INSERT INTO ${linesTable} (order_id,product_id,color,qty,unit_price,tax_pct,line_base,line_tax) VALUES (?,?,?,?,?,?,?,?)`,
+        [orderId, l.productId, l.color || null, l.qty, l.unit, l.tax, l.base, l.taxAmt]);
     },
     async setNumber(id, c = pool) {
       await c.query(`UPDATE ${table} SET number = ? WHERE id = ?`, [`${numberPrefix}${String(id).padStart(5, '0')}`, id]);

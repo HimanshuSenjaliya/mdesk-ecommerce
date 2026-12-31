@@ -2,10 +2,13 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
 
-/** Requires a valid login cookie. Sets req.user = { id, role, contactId }. */
+/** Requires a valid per-tab bearer session. Sets req.user = { id, role, contactId }. */
 function authenticate(req, res, next) {
   try {
-    req.user = jwt.verify(req.cookies.token, env.jwtSecret);
+    const header = req.get('authorization') || '';
+    const match = header.match(/^Bearer\s+(.+)$/i);
+    if (!match) throw new Error('Missing bearer token');
+    req.user = jwt.verify(match[1], env.jwtSecret);
     next();
   } catch {
     next(new AppError('Login required', 401));

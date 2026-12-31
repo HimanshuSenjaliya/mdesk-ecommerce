@@ -1,17 +1,15 @@
 const asyncHandler = require('../utils/asyncHandler');
 const authService = require('../services/auth.service');
 
-const setAuthCookie = (res, token) => res.cookie('token', token, { httpOnly: true, sameSite: 'lax' });
-
 module.exports = {
-  // Signup also logs the user in, so the browser can go straight to the app.
+  // Return the session token so each browser tab can keep its own login.
   signup: asyncHandler(async (req, res) => {
     const { token, user } = await authService.signup(req.body);
-    setAuthCookie(res, token).status(201).json(user);
+    res.status(201).json({ token, user });
   }),
   login: asyncHandler(async (req, res) => {
     const { token, user } = await authService.login(req.body);
-    setAuthCookie(res, token).json(user);
+    res.json({ token, user });
   }),
-  logout: (req, res) => res.clearCookie('token').json({ ok: true })
+  logout: (req, res) => res.json({ ok: true })
 };

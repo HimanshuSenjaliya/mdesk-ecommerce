@@ -1,19 +1,28 @@
 import { useCart } from "../../context/CartContext";
 import Stepper from "../common/Stepper";
 
-/** "Add to cart" button that turns into a "− 2 +" stepper once the product is in the cart. */
-export default function AddToCart({ product: p }) {
-  const { addToCart, setQty, qtyOf } = useCart();
-  const qty = qtyOf(p.id);
+export default function AddToCart({ product, color }) {
+  const { addToCart, setQty, qtyOf, items } = useCart();
+  const selectedColor = color ?? product.colors?.[0] ?? "";
+  const qty = qtyOf(product.id, selectedColor);
+  const otherColorQty = items
+    .filter((item) => item.id === product.id && item.color !== selectedColor)
+    .reduce((sum, item) => sum + item.qty, 0);
+  const maxQty = Math.max(0, product.current_stock - otherColorQty);
 
-  if (p.current_stock <= 0) return <span className="muted">Out of stock</span>;
+  if (maxQty <= 0 && qty === 0)
+    return <span className="muted">Out of stock</span>;
   if (qty > 0)
     return (
       <Stepper
         qty={qty}
-        max={p.current_stock}
-        onChange={(q) => (q > qty ? addToCart(p) : setQty(p.id, q))}
+        max={maxQty}
+        onChange={(nextQty) => setQty(product.id, selectedColor, nextQty)}
       />
     );
-  return <button onClick={() => addToCart(p)}>Add to cart</button>;
+  return (
+    <button onClick={() => addToCart(product, selectedColor)}>
+      Add to cart
+    </button>
+  );
 }

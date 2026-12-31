@@ -11,8 +11,8 @@ module.exports = {
   },
   async addLine(invoiceId, l, c = pool) {
     await c.query(
-      `INSERT INTO invoice_lines (invoice_id,product_id,product_name,qty,unit_price,tax_pct,line_base,line_tax) VALUES (?,?,?,?,?,?,?,?)`,
-      [invoiceId, l.product_id, l.product_name, l.qty, l.unit_price, l.tax_pct, l.line_base, l.line_tax]);
+      `INSERT INTO invoice_lines (invoice_id,product_id,product_name,color,qty,unit_price,tax_pct,line_base,line_tax) VALUES (?,?,?,?,?,?,?,?,?)`,
+      [invoiceId, l.product_id, l.product_name, l.color || null, l.qty, l.unit_price, l.tax_pct, l.line_base, l.line_tax]);
   },
   async setNumber(id, type, c = pool) {
     const prefix = type === 'customer' ? 'INV' : 'BILL';
@@ -42,7 +42,7 @@ module.exports = {
   },
   async listCustomerInvoices(contactId) {
     const [rows] = await pool.query("SELECT * FROM invoices WHERE contact_id = ? AND type = 'customer' ORDER BY id DESC", [contactId]);
-    return rows;
+    return Promise.all(rows.map(async invoice => ({ ...invoice, lines: await this.findLines(invoice.id) })));
   },
   async findForContact(id, contactId) {
     const [[row]] = await pool.query('SELECT * FROM invoices WHERE id = ? AND contact_id = ?', [id, contactId]);

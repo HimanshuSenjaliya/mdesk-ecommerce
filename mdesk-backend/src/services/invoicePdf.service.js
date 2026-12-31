@@ -91,9 +91,8 @@ function streamInvoicePdf({ invoice, contact, lines, term, early }, res) {
   // ---------- items table ----------
   const col = {};
   col.amount = { x: R - 12 - 92, w: 92 };
-  col.tax = { x: col.amount.x - 10 - 42, w: 42 };
-  col.unit = { x: col.tax.x - 10 - 80, w: 80 };
-  col.qty = { x: col.unit.x - 10 - 36, w: 36 };
+  col.unit = { x: col.amount.x - 18 - 88, w: 88 };
+  col.qty = { x: col.unit.x - 12 - 40, w: 40 };
   col.item = { x: MARGIN + 14, w: col.qty.x - 10 - (MARGIN + 14) };
 
   const drawTableHeader = y => {
@@ -103,7 +102,6 @@ function streamInvoicePdf({ invoice, contact, lines, term, early }, res) {
     text('ITEM', col.item.x, y + 9, { ...o });
     text('QTY', col.qty.x, y + 9, { ...o, width: col.qty.w, align: 'center' });
     text('UNIT PRICE', col.unit.x, y + 9, { ...o, width: col.unit.w, align: 'right' });
-    text('TAX', col.tax.x, y + 9, { ...o, width: col.tax.w, align: 'right' });
     text('AMOUNT', col.amount.x, y + 9, { ...o, width: col.amount.w, align: 'right' });
   };
 
@@ -112,17 +110,17 @@ function streamInvoicePdf({ invoice, contact, lines, term, early }, res) {
   lines.forEach((l, i) => {
     // The row grows when the product name needs more than one line.
     doc.font(font.bold).fontSize(10);
-    const nameH = doc.heightOfString(l.product_name, { width: col.item.w });
+    const itemName = l.color ? `${l.product_name} · ${l.color}` : l.product_name;
+    const nameH = doc.heightOfString(itemName, { width: col.item.w });
     const rowH = Math.max(ROW_HEIGHT, nameH + 20);
     if (y + rowH > doc.page.height - 120) { doc.addPage(); y = MARGIN; drawTableHeader(y); y += 26; }
     if (i % 2 === 1) doc.rect(MARGIN, y, CW, rowH).fill(COLORS.tint);
     const ty = y + (rowH - 12) / 2;
-    doc.fillColor(COLORS.ink).font(font.bold).fontSize(10).text(l.product_name, col.item.x, y + (rowH - nameH) / 2, { width: col.item.w });
+    doc.fillColor(COLORS.ink).font(font.bold).fontSize(10).text(itemName, col.item.x, y + (rowH - nameH) / 2, { width: col.item.w });
     doc.font(font.regular);
     text(String(l.qty), col.qty.x, ty, { width: col.qty.w, align: 'center' });
     text(money(l.unit_price), col.unit.x, ty, { width: col.unit.w, align: 'right' });
-    text(`${Number(l.tax_pct)}%`, col.tax.x, ty, { width: col.tax.w, align: 'right' });
-    doc.font(font.bold); text(money(l.line_base), col.amount.x, ty, { width: col.amount.w, align: 'right' });
+    doc.font(font.bold); text(money(Number(l.line_base || 0) + Number(l.line_tax || 0)), col.amount.x, ty, { width: col.amount.w, align: 'right' });
     doc.moveTo(MARGIN, y + rowH).lineTo(R, y + rowH).lineWidth(0.5).strokeColor(COLORS.line).stroke();
     y += rowH;
   });
@@ -147,12 +145,14 @@ function streamInvoicePdf({ invoice, contact, lines, term, early }, res) {
   text(money(invoice.total), totalsX + 90, y + 6, { width: totalsW - 104, align: 'right' });
   y += 44;
   if (waived > 0) row('Early payment discount', '- ' + money(waived), { color: COLORS.green });
-  row(isInvoice ? 'Amount paid' : 'Amount paid out', money(invoice.amount_paid));
-  doc.moveTo(totalsX + 14, y - 4).lineTo(R - 14, y - 4).lineWidth(0.5).strokeColor(COLORS.line).stroke();
-  y += 4;
-  doc.fillColor(COLORS.ink).font(font.bold).fontSize(11); text('Balance due', totalsX + 14, y);
-  doc.fillColor(balance > 0 ? COLORS.red : COLORS.green); text(money(balance), totalsX + 100, y, { width: totalsW - 114, align: 'right' });
-  y += 24;
+  if (!paid) {
+    row(isInvoice ? 'Amount paid' : 'Amount paid out', money(invoice.amount_paid));
+    doc.moveTo(totalsX + 14, y - 4).lineTo(R - 14, y - 4).lineWidth(0.5).strokeColor(COLORS.line).stroke();
+    y += 4;
+    doc.fillColor(COLORS.ink).font(font.bold).fontSize(11); text('Balance due', totalsX + 14, y);
+    doc.fillColor(balance > 0 ? COLORS.red : COLORS.green); text(money(balance), totalsX + 100, y, { width: totalsW - 114, align: 'right' });
+    y += 24;
+  }
 
   if (early && !paid) {
     const noteW = CW - totalsW - 24;

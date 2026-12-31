@@ -12,12 +12,16 @@ async function priceLines(c, kind, items, couponPct = 0) {
   for (const item of items) {
     const product = await productModel.findById(item.productId, c);
     if (!product) throw new AppError(`Product ${item.productId} not found`);
+    const color = item.color == null || item.color === '' ? null : String(item.color).trim();
+    if (color && !(product.colors || []).some(option => option.toLowerCase() === color.toLowerCase())) {
+      throw new AppError(`Colour ${color} is not available for ${product.product_name}`);
+    }
     const qty = parseInt(item.qty, 10);
     if (!(qty > 0)) throw new AppError('Invalid quantity');
     const unit = kind === 'sale' ? product.sales_price : product.purchase_price;
     const tax = kind === 'sale' ? product.sales_tax : product.purchase_tax;
     const base = r2(qty * unit);
-    lines.push({ productId: product.id, qty, unit, tax, base, taxAmt: r2(base * (1 - couponPct / 100) * tax / 100) });
+    lines.push({ productId: product.id, color: color ? (product.colors || []).find(option => option.toLowerCase() === color.toLowerCase()) : null, qty, unit, tax, base, taxAmt: r2(base * (1 - couponPct / 100) * tax / 100) });
   }
   const subtotal = r2(lines.reduce((s, l) => s + l.base, 0));
   const discount = r2(subtotal * couponPct / 100);

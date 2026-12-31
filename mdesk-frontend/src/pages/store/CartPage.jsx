@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { storeApi } from '../../api/store.api';
-import Alert from '../../components/common/Alert';
-import CartRow from '../../components/store/CartRow';
-import CouponBox from '../../components/store/CouponBox';
-import OrderSummary from '../../components/store/OrderSummary';
-import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { storeApi } from "../../api/store.api";
+import Alert from "../../components/common/Alert";
+import CartRow from "../../components/store/CartRow";
+import CouponBox from "../../components/store/CouponBox";
+import OrderSummary from "../../components/store/OrderSummary";
+import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
 
 export default function CartPage() {
   const { items, subtotal, clearCart, syncProducts } = useCart();
@@ -23,8 +23,12 @@ export default function CartPage() {
       .then(syncProducts)
       .catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  
-  const payload = items.map((i) => ({ productId: i.id, qty: i.qty }));
+
+  const payload = items.map((i) => ({
+    productId: i.id,
+    qty: i.qty,
+    color: i.color || undefined,
+  }));
   const cartKey = JSON.stringify(payload) + applied;
 
   // Server-side pricing (tax, discount, total). Only possible when logged in.
@@ -72,31 +76,70 @@ export default function CartPage() {
 
   if (!items.length)
     return (
-      <p className="empty">
-        Your cart is empty. <Link to="/">Browse products</Link>
-      </p>
+      <section className="empty-cart">
+        <div className="empty-cart-icon" aria-hidden="true">
+          🛍
+        </div>
+        <span className="eyebrow">YOUR BAG IS WAITING</span>
+        <h1>Your cart is empty</h1>
+        <p>Find something you’ll love and it’ll show up here.</p>
+        <Link className="shop-cta" to="/">
+          Explore the collection
+        </Link>
+      </section>
     );
 
   return (
-    <div className="cart">
-      <h2>Your cart</h2>
-      <table>
-        <tbody>
+    <div className="cart-page">
+      <div className="cart-heading">
+        <div>
+          <span className="eyebrow">ALMOST YOURS</span>
+          <h1>Your shopping bag</h1>
+          <p>
+            {items.length} {items.length === 1 ? "item" : "items"} ·{" "}
+            {items.reduce((sum, item) => sum + item.qty, 0)} pieces
+          </p>
+        </div>
+        <Link className="continue-shopping" to="/">
+          ← Continue shopping
+        </Link>
+      </div>
+      <div className="cart-layout">
+        <section className="cart-list">
+          <div className="cart-list-heading">
+            <h2>Items in your bag</h2>
+            <span>Price · Quantity · Total</span>
+          </div>
           {items.map((item) => (
-            <CartRow key={item.id} item={item} />
+            <CartRow
+              key={`${item.id}-${item.color || "default"}`}
+              item={item}
+            />
           ))}
-        </tbody>
-      </table>
-      <CouponBox applied={applied} onApply={applyCoupon} />
-      <Alert type={message.type}>{message.text}</Alert>
-      <OrderSummary price={price} estimate={subtotal} />
-      <div className="totals">
-        {!user && (
-          <p className="muted">Log in to see tax, apply coupons and pay.</p>
-        )}
-        <button disabled={busy} onClick={pay}>
-          {user ? "Pay now (demo gateway)" : "Log in to pay"}
-        </button>
+        </section>
+        <aside className="checkout-card">
+          <span className="eyebrow">CHECKOUT</span>
+          <h2>Order summary</h2>
+          <CouponBox applied={applied} onApply={applyCoupon} />
+          <Alert type={message.type}>{message.text}</Alert>
+          <OrderSummary price={price} estimate={subtotal} />
+          {!user && (
+            <p className="login-hint">
+              Log in to see tax, apply coupons and complete your order.
+            </p>
+          )}
+          <button className="checkout-button" disabled={busy} onClick={pay}>
+            {busy
+              ? "Processing…"
+              : user
+                ? "Continue to payment"
+                : "Log in to checkout"}
+            <span aria-hidden="true">→</span>
+          </button>
+          <p className="secure-note">
+            <span aria-hidden="true">✓</span> Secure checkout · Invoice included
+          </p>
+        </aside>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { request, upload } from './client';
+import { downloadFile, request, upload } from './client';
 import { createResource } from './resource';
 
 export const productsApi = {
@@ -20,7 +20,8 @@ export const purchaseOrdersApi = orderApi('/purchase-orders');
 
 export const invoicesApi = {
   list: () => request('/invoices'),
-  pdfUrl: id => `/api/portal/invoices/${id}/pdf`
+  pdfUrl: id => `/portal/invoices/${id}/pdf`,
+  downloadPdf: id => downloadFile(`/portal/invoices/${id}/pdf`, `invoice-${id}.pdf`)
 };
 export const paymentsApi = {
   register: body => request('/payments', 'POST', body)

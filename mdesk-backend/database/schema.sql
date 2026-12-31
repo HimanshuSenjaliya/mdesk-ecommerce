@@ -81,7 +81,7 @@ CREATE TABLE sale_orders (
 
 CREATE TABLE sale_order_lines (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  order_id INT NOT NULL, product_id INT NOT NULL,
+  order_id INT NOT NULL, product_id INT NOT NULL, color VARCHAR(40) NULL,
   qty INT NOT NULL, unit_price DECIMAL(12,2) NOT NULL, tax_pct DECIMAL(5,2) NOT NULL,
   line_base DECIMAL(12,2), line_tax DECIMAL(12,2),
   FOREIGN KEY (order_id) REFERENCES sale_orders(id) ON DELETE CASCADE,
@@ -100,7 +100,7 @@ CREATE TABLE purchase_orders (
 
 CREATE TABLE purchase_order_lines (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  order_id INT NOT NULL, product_id INT NOT NULL,
+  order_id INT NOT NULL, product_id INT NOT NULL, color VARCHAR(40) NULL,
   qty INT NOT NULL, unit_price DECIMAL(12,2) NOT NULL, tax_pct DECIMAL(5,2) NOT NULL,
   line_base DECIMAL(12,2), line_tax DECIMAL(12,2),
   FOREIGN KEY (order_id) REFERENCES purchase_orders(id) ON DELETE CASCADE,
@@ -127,7 +127,7 @@ CREATE TABLE invoices (
 
 CREATE TABLE invoice_lines (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  invoice_id INT NOT NULL, product_id INT NOT NULL, product_name VARCHAR(150),
+  invoice_id INT NOT NULL, product_id INT NOT NULL, product_name VARCHAR(150), color VARCHAR(40) NULL,
   qty INT, unit_price DECIMAL(12,2), tax_pct DECIMAL(5,2), line_base DECIMAL(12,2), line_tax DECIMAL(12,2),
   FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

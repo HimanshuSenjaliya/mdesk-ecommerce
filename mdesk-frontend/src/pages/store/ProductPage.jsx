@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { storeApi } from "../../api/store.api";
 import AddToCart from "../../components/store/AddToCart";
@@ -11,20 +11,29 @@ import { toImageList } from "../../utils/images";
 
 export default function ProductPage() {
   const { id } = useParams();
+  const [selectedColor, setSelectedColor] = useState("");
   const { syncProducts } = useCart();
   const {
-    data: p,
+    data: product,
     error,
     loading,
   } = useFetch(() => storeApi.getProduct(id), [id]);
 
-  // If this product is already in the cart, refresh its saved image / price / stock.
   useEffect(() => {
-    if (p) syncProducts([p]);
-  }, [p]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!product) return;
+    syncProducts([product]);
+    setSelectedColor((current) =>
+      product.colors?.includes(current) ? current : product.colors?.[0] || "",
+    );
+  }, [product]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (loading) return <p className="muted">Loading...</p>;
-  if (error || !p)
+  if (loading)
+    return (
+      <div className="product-loading">
+        <span className="loading-dot" /> Loading product details…
+      </div>
+    );
+  if (error || !product)
     return (
       <>
         <p className="empty">This product is not available any more.</p>
@@ -32,71 +41,83 @@ export default function ProductPage() {
       </>
     );
 
-  const lowStock = p.current_stock > 0 && p.current_stock <= 5;
+  const lowStock = product.current_stock > 0 && product.current_stock <= 5;
   return (
     <>
       <p className="crumbs">
         <Link to="/">← Back to shop</Link>
       </p>
-      <div className="pdp">
+      <div className="pdp product-detail-layout">
         <ImageGallery
-          key={p.id}
-          images={toImageList(p.images)}
-          name={p.product_name}
-          color={p.colors?.[0]}
-          label={p.product_type}
+          key={product.id}
+          images={toImageList(product.images)}
+          name={product.product_name}
+          color={selectedColor || product.colors?.[0]}
+          label={product.product_type}
         />
-        <div className="pdp-info">
+        <section className="pdp-info product-detail-panel">
+          <span className="product-overline">MDESK EVERYDAY COLLECTION</span>
           <div className="tags">
-            {[p.product_category, p.product_type, p.material]
+            {[product.product_category, product.product_type, product.material]
               .filter(Boolean)
-              .map((t) => (
-                <span className="tag" key={t}>
-                  {t}
+              .map((tag) => (
+                <span className="tag" key={tag}>
+                  {tag}
                 </span>
               ))}
           </div>
-          <h1>{p.product_name}</h1>
+          <h1>{product.product_name}</h1>
           <p className="price">
-            {money(p.sales_price)}{" "}
-            <small className="muted">+ {Number(p.sales_tax)}% tax</small>
+            {money(product.sales_price)}{" "}
+            <small className="muted">+ {Number(product.sales_tax)}% tax</small>
           </p>
-
-          {(p.colors || []).length > 0 && (
-            <div className="pdp-row">
-              <span className="muted">Colours</span>
-              <div className="dots">
-                {p.colors.map((c) => (
-                  <span className="dot" key={c}>
-                    <i
-                      style={{
-                        background:
-                          COLOR_SWATCHES[c.toLowerCase()] || "#d8d3c8",
-                      }}
-                    />
-                    {c}
-                  </span>
-                ))}
+          {(product.colors || []).length > 0 && (
+            <fieldset className="pdp-row color-picker">
+              <legend>
+                Choose a colour <span>{selectedColor}</span>
+              </legend>
+              <div className="color-options">
+                {product.colors.map((color) => {
+                  const swatch =
+                    COLOR_SWATCHES[color.toLowerCase()] || "#d8d3c8";
+                  return (
+                    <button
+                      type="button"
+                      key={color}
+                      className={`color-choice${selectedColor === color ? " selected" : ""}`}
+                      aria-pressed={selectedColor === color}
+                      onClick={() => setSelectedColor(color)}
+                    >
+                      <i style={{ "--swatch": swatch }} />
+                      <span>{color}</span>
+                      {selectedColor === color && <b aria-hidden="true">✓</b>}
+                    </button>
+                  );
+                })}
               </div>
-            </div>
+            </fieldset>
           )}
-
           <p
-            className={p.current_stock <= 0 ? "err" : lowStock ? "warn" : "ok"}
+            className={`stock-message${lowStock ? " low-stock" : ""}${product.current_stock <= 0 ? " out-stock" : ""}`}
           >
-            {p.current_stock <= 0
+            <span aria-hidden="true">●</span>
+            {product.current_stock <= 0
               ? "Out of stock"
               : lowStock
-                ? `Only ${p.current_stock} left`
-                : "In stock"}
+                ? `Only ${product.current_stock} left · order soon`
+                : `${product.current_stock} available`}
           </p>
           <div className="pdp-buy">
-            <AddToCart product={p} />
-            <Link to="/cart" className="muted">
-              View cart
+            <AddToCart product={product} color={selectedColor} />
+            <Link to="/cart" className="view-cart-link">
+              View cart <span aria-hidden="true">→</span>
             </Link>
           </div>
-        </div>
+          <div className="product-assurance">
+            <span>✓ Secure checkout</span>
+            <span>✓ Invoice included</span>
+          </div>
+        </section>
       </div>
     </>
   );

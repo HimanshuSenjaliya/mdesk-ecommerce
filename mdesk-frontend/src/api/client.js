@@ -1,5 +1,5 @@
 /** Every backend call (and uploaded image) is reached through this prefix; vite.config.js proxies it to the Node server. */
-export const API_BASE = '/api';
+export const API_BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(message, status) { super(message); this.status = status; }

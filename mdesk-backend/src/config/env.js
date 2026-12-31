@@ -6,6 +6,7 @@ module.exports = {
   jwtSecret: process.env.JWT_SECRET || 'dev_secret_change_me',
   // Secret code required to create an admin account from the signup screen. Empty = admin signup is disabled.
   adminSignupCode: process.env.ADMIN_SIGNUP_CODE || '',
+  frontendOrigins: (process.env.FRONTEND_ORIGIN || '').split(',').map(value => value.trim()).filter(Boolean),
   db: {
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',

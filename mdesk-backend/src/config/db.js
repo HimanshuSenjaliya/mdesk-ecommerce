@@ -1,7 +1,13 @@
 const mysql = require('mysql2/promise');
 const env = require('./env');
 
-const pool = mysql.createPool({ ...env.db, decimalNumbers: true, dateStrings: true, connectionLimit: 10 });
+const pool = mysql.createPool({
+  ...env.db,
+  decimalNumbers: true,
+  dateStrings: true,
+  // Serverless deployments may run many instances; keep each instance's pool small.
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || (process.env.VERCEL ? 2 : 10))
+});
 
 /** Runs fn(connection) inside a DB transaction. Commits on success, rolls back on any error. */
 async function tx(fn) {

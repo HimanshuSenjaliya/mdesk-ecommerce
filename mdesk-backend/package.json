@@ -2,12 +2,14 @@
   "name": "mdesk-backend",
   "version": "2.0.0",
   "main": "src/server.js",
+  "engines": { "node": ">=22" },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node database/seed.js && node --watch src/server.js",
     "seed": "node database/seed.js"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",
     "dotenv": "^16.4.5",

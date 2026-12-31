@@ -41,7 +41,7 @@ app.use('/uploads', express.static(env.uploadDir, {
     setHeaders: res => res.setHeader('X-Content-Type-Options', 'nosniff')
 }));
 
-app.use(routes);
+app.use('/api',routes);
 app.use(notFound);
 app.use(errorHandler);
 

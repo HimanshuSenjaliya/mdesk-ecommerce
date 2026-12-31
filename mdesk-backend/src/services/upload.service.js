@@ -25,6 +25,16 @@ module.exports = {
 
         // Random server-made name: no overwriting, no guessing, no user-controlled paths.
         const fileName = `${crypto.randomUUID()}.${EXTENSION[type]}`;
+        if (process.env.VERCEL) {
+            try {
+                const { put } = await import('@vercel/blob');
+                const blob = await put(`products/${fileName}`, file.buffer, { access: 'public', contentType: type, addRandomSuffix: false });
+                return { url: blob.url };
+            } catch (err) {
+                console.error('Vercel Blob upload failed:', err.message);
+                throw new AppError('Could not save the image to product storage', 500);
+            }
+        }
         const folder = path.join(env.uploadDir, 'products');
         try {
             await fs.mkdir(folder, { recursive: true });

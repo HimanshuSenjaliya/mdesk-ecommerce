@@ -41,7 +41,9 @@ app.use('/uploads', express.static(env.uploadDir, {
     setHeaders: res => res.setHeader('X-Content-Type-Options', 'nosniff')
 }));
 
-app.use(routes);
+app.get('/', (req, res) => res.json({ status: 'MDesk API is running' }));
+
+app.use('/api', routes);
 app.use(notFound);
 app.use(errorHandler);
 

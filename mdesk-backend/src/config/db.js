@@ -3,9 +3,12 @@ const env = require('./env');
 
 const pool = mysql.createPool({
   ...env.db,
+  port: Number(process.env.DB_PORT || 3306),
+  ssl: process.env.DB_SSL === 'true'
+    ? { minVersion: 'TLSv1.2', ...(process.env.DB_CA ? { ca: process.env.DB_CA } : {}) }
+    : undefined,
   decimalNumbers: true,
   dateStrings: true,
-  // Serverless deployments may run many instances; keep each instance's pool small.
   connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || (process.env.VERCEL ? 2 : 10))
 });
 

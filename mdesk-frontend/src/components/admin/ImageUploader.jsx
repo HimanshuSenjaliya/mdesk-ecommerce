@@ -4,7 +4,7 @@ import { imageSrc, toImageList } from "../../utils/images";
 import Alert from "../common/Alert";
 
 const MAX_IMAGES = 6;
-const MAX_MB = 5;
+const MAX_MB = 4;
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 
 /**
